@@ -7,7 +7,7 @@
 
 רק שירותים רשמיים:
 - **WhatsApp Cloud API** של Meta.
-- **Claude API** של Anthropic, עם המודל החסכוני Haiku.
+- **Claude API** של Anthropic, עם המודל Sonnet.
 - **Cloudflare Workers**, שרת חינמי.
 
 ## מה הוא יודע לעשות
@@ -21,7 +21,8 @@
 
 ## עלות משוערת
 - שרת: **חינם**.
-- Claude: פחות מ-$1 לחודש בשימוש רגיל.
+- Claude: בערך 5 סנט להודעה.
+- תמלול (ElevenLabs): בערך $0.20 לשעת הקלטה.
 - וואטסאפ: חינם בתוך 24 שעות מההודעה האחרונה שלך. אחרי זה, אגורות להודעה.
 
 ## הקמה (אפשר מהטלפון)
@@ -52,6 +53,7 @@
 | `WA_APP_SECRET` | ה-App secret |
 | `WA_VERIFY_TOKEN` | מילה סודית שתבחר |
 | `OWNER_PHONE` | המספר שלך, למשל `972521234567` |
+| `ELEVENLABS_API_KEY` | מפתח מ-elevenlabs.io, לתמלול טוב בעברית (לא חובה) |
 
 ### 4. חיבור
 1. ב-Meta → WhatsApp → Configuration מגדירים Callback URL:
@@ -63,7 +65,7 @@
 שולחים לבוט "היי".
 
 ## הגדרות (בקובץ wrangler.toml)
-- `CLAUDE_MODEL`: המודל. ברירת המחדל: `claude-haiku-5-5`.
+- `CLAUDE_MODEL`: המודל. ברירת המחדל: `claude-sonnet-5-5`.
 - `DAILY_BRIEF_HOUR`: שעת הודעת הבוקר. ריק = כבוי.
 - `TIMEZONE`: אזור הזמן.
 

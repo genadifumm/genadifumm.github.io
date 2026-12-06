@@ -124,7 +124,7 @@ const CUSTOM_TOOLS: Anthropic.Tool[] = [
     },
   },
 ];
-const WEB_SEARCH: Anthropic.ToolUnion = { type: "web_search_20250305", name: "web_search", max_uses: 3 };
+const WEB_SEARCH: Anthropic.ToolUnion = { type: "web_search_20260318", name: "web_search", max_uses: 3 };
 
 // ---------- time helpers ----------
 export function localParts(env: Env, ms = Date.now()) {
@@ -199,7 +199,7 @@ function textOf(content: Anthropic.ContentBlock[]): string {
   return content.filter((b): b is Anthropic.TextBlock => b.type === "text").map((b) => b.text).join("\n").trim();
 }
 
-// Haiku sometimes "thinks out loud" in the reply ("... לא, רגע, נכון: ..."). If so, rewrite it once.
+// The model sometimes "thinks out loud" in the reply ("... לא, רגע, נכון: ..."). If so, rewrite it once.
 const DRAFT_SIGNS = /(\.\.\.|…)\s*(לא|רגע|חכה)|(^|\s)לא,\s*(חכה|רגע)|^\s*(רגע|חכה)[,.]|אני מתקן|תיקון לתשובה|[A-Za-z]*[áéíóúñ][a-z]*/m;
 
 async function cleanDraft(client: Anthropic, env: Env, text: string): Promise<string> {

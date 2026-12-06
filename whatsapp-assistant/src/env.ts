@@ -11,6 +11,7 @@ export interface Env {
   OWNER_PHONE: string; // digits only, e.g. 972521234567
   GOOGLE_SA_KEY?: string; // service account JSON key (whole file)
   GOOGLE_CALENDAR_ID?: string; // the owner's calendar id (usually their Gmail address)
+  ELEVENLABS_API_KEY?: string; // speech-to-text; without it, Whisper is used
 
   // plain settings (wrangler.toml [vars])
   CLAUDE_MODEL: string;
@@ -23,4 +24,5 @@ export interface Env {
   WA_TEMPLATE_LANG: string;
   WORK_SHEET_ID: string;
   TASKS_SHEET_ID: string;
+  ELEVENLABS_MODEL: string;
 }
