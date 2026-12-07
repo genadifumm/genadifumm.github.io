@@ -30,11 +30,39 @@
     var same = function (a, b) { var s = function (x) { return String(x).replace(/"builtAt": [\d.]+/, ""); }; return a && b && s(a) === s(b); };
     // בעותק (srcdoc) הדפדפן לא מרשה לשנות את הכתובת, והדף נעצר לפני שהוא גולל לחתונה. כאן אין כתובת לשמור, אז מבטלים
     var SHIM = '<script>try { history.replaceState = history.pushState = function () {}; } catch (e) {}<\/script>';
+    // 7.12.26: גרסה חדשה לא מחליפה את הדף באמצע (זה מה שגרם לקפיצה חזרה לחתונה הקרובה ולמעלה).
+    // היא נטענת בשקט מאחור, באותה חתונה ובאותו מקום בגלילה, ומתחלפת רק כשהיא מוכנה ורק כשלא נוגעים במסך
+    var touchAt = 0;
+    function idle(fn) { var t = Date.now() - touchAt; if (t > 1200) fn(); else setTimeout(function () { idle(fn); }, 1300 - t); }
+    function where() {
+      try { var d = f.contentWindow.document, on = d.querySelector(".slide.on");
+        return on ? { id: on.getAttribute("data-id"), y: f.contentWindow.scrollY } : null; } catch (e) { return null; }
+    }
+    function make(html, start) {
+      var x = document.createElement("iframe"), i = html.indexOf("<head>");
+      var pre = SHIM + (start ? "<script>window.WED_START = " + JSON.stringify(start).replace(/</g, "\\u003c") + ";<\/script>" : "");
+      x.srcdoc = i < 0 ? pre + html : html.slice(0, i + 6) + pre + html.slice(i + 6);
+      return x;
+    }
+    function hook(x) {
+      x.addEventListener("load", function () {
+        try { ["touchstart", "touchmove", "wheel", "pointerdown"].forEach(function (t) {
+          x.contentWindow.addEventListener(t, function () { touchAt = Date.now(); }, { passive: true, capture: true }); }); } catch (e) {}
+      });
+    }
     function show(html) {
-      if (!f) { f = document.createElement("iframe"); document.body.appendChild(f); }
-      var i = html.indexOf("<head>");
-      f.srcdoc = i < 0 ? SHIM + html : html.slice(0, i + 6) + SHIM + html.slice(i + 6);
       shown = html;
+      if (!f) { f = make(html, null); hook(f); document.body.appendChild(f); return; }
+      idle(function () {
+        var at = where(), n = make(html, at); n.style.visibility = "hidden"; hook(n);
+        n.addEventListener("load", function () {
+          setTimeout(function () { idle(function () {   // אחרי שהכרטיסייה נבנתה: לאותו מקום בגלילה, ורק אז מחליפים
+            var now = where() || at; try { if (now) n.contentWindow.scrollTo(0, now.y); } catch (e) {}
+            n.style.visibility = ""; var old = f; f = n; old.parentNode && old.parentNode.removeChild(old);
+          }); }, 400);
+        });
+        document.body.appendChild(n);
+      });
     }
     var saved = get("html");
     if (saved) show(saved);   // מיד, מהעותק בטלפון (עובד גם בלי קליטה)
